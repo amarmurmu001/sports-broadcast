@@ -23,7 +23,7 @@ export const commentary = pgTable('commentary', {
     matchId: integer('match_id').references(() => matches.id).notNull(),
     minute: integer('minute'),
     sequence: integer('sequence'),
-    period: integer('period'),
+    period: text('period'),
     eventType: text('event_type'),
     actor: text('actor'),
     team: text('team'),

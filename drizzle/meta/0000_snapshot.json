@@ -1,5 +1,5 @@
 {
-  "id": "9f816bfe-8310-4a06-a13c-4248e8fe2c02",
+  "id": "6c3c29dd-5050-4f9d-b333-e66674bf10b3",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -34,7 +34,7 @@
         },
         "period": {
           "name": "period",
-          "type": "integer",
+          "type": "text",
           "primaryKey": false,
           "notNull": false
         },
