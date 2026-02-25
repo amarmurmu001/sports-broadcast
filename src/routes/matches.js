@@ -1,9 +1,15 @@
 import { Router } from 'express';
+import { createMatchSchema, listMatchesQuerySchema } from '../validation/matches.js';
+import { db } from '../db/db.js';
+import { matches } from '../db/schema.js';
+import { getMatchStatus } from '../utils/match-status.js';
+
+const MAX_LIMIT = 100;
 
 export const matchRouter = Router();
 
 matchRouter.get('/', async (req, res) => {
-    const parsed = listMatchesSchema.safeParse(req.query);
+    const parsed = listMatchesQuerySchema.safeParse(req.query);
     if (!parsed.success) {
         return res.status(400).json({ error: "invalid payload.", details: JSON.stringify(parsed.error) });
     }
@@ -12,7 +18,7 @@ matchRouter.get('/', async (req, res) => {
 
     try {
         const data = await db.select().from(matches).limit(limit);
-        res.status(200).json({ data: events });
+        res.status(200).json({ data });
     } catch (error) {
         res.status(500).json({ error: "Failed to list matches." });
     }
@@ -22,10 +28,10 @@ matchRouter.get('/', async (req, res) => {
 
 matchRouter.post('/', async (req, res) => {
     const parsed = createMatchSchema.safeParse(req.body);
-    const { data: { startTime, endTime, homeScore, awayScore } } = parsed;
     if (!parsed.success) {
         return res.status(400).json({ error: "invalid payload.", details: JSON.stringify(parsed.error) });
     }
+    const { data: { startTime, endTime, homeScore, awayScore } } = parsed;
 
     try {
         const [event] = await db.insert(matches).values({
