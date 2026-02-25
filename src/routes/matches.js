@@ -5,26 +5,26 @@ export const matchRouter = Router();
 matchRouter.get('/', async (req, res) => {
     const parsed = listMatchesSchema.safeParse(req.query);
     if (!parsed.success) {
-        return res.status(400).json({ error: "invalid payload.",details: JSON.stringify(parsed.error)});
+        return res.status(400).json({ error: "invalid payload.", details: JSON.stringify(parsed.error) });
     }
 
-    const limit = Math.min(parsed.data.limit?? 50,MAX_LIMIT);
+    const limit = Math.min(parsed.data.limit ?? 50, MAX_LIMIT);
 
-    try{
+    try {
         const data = await db.select().from(matches).limit(limit);
         res.status(200).json({ data: events });
-    }catch(error){
-        res.status(500).json({ error: "Failed to list matches."});
+    } catch (error) {
+        res.status(500).json({ error: "Failed to list matches." });
     }
-    
-    
+
+
 });
 
 matchRouter.post('/', async (req, res) => {
     const parsed = createMatchSchema.safeParse(req.body);
-    const {data:{startTime, endTime,homeScore,awayScore}} = parsed;
+    const { data: { startTime, endTime, homeScore, awayScore } } = parsed;
     if (!parsed.success) {
-        return res.status(400).json({ error: "invalid payload.",details: JSON.stringify(parsed.error)});
+        return res.status(400).json({ error: "invalid payload.", details: JSON.stringify(parsed.error) });
     }
 
     try {
@@ -37,8 +37,12 @@ matchRouter.post('/', async (req, res) => {
             status: getMatchStatus(startTime, endTime),
         }).returning();
 
+        if (res.broadcastMatchCreated) {
+            res.broadcastMatchCreated(event);
+        }
+
         res.status(201).json({ data: event });
     } catch (error) {
-        res.status(500).json({ error: "internal server error."});
+        res.status(500).json({ error: "internal server error." });
     }
 });
